@@ -1,3 +1,5 @@
+local fzf = require("fzf-lua")
+
 vim.api.nvim_create_autocmd('LspAttach', {
     desc = 'LSP actions',
     callback = function(event)
@@ -14,13 +16,13 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
         nmap('gd', vim.lsp.buf.definition, 'Goto definition')
         nmap('gs', function()
-            require('fzf-lua').lsp_document_symbols()
+            fzf.lsp_document_symbols()
         end, 'List Document Symbols')
         nmap('gws', function()
-            require('fzf-lua').lsp_live_workspace_symbols()
+            fzf.lsp_live_workspace_symbols()
         end, 'List Workspace Symbols')
         nmap('grr', function()
-            require('fzf-lua').lsp_references()
+            fzf.lsp_references()
         end, 'Goto references')
 
         -- These are already default LSP bindings.
@@ -61,4 +63,12 @@ vim.api.nvim_create_autocmd('BufWritePre', {
             vim.lsp.buf.format({ bufnr = args.buf, id = formatter.id, async = false, timeout_ms = 5000 })
         end
     end,
+})
+
+vim.lsp.enable({
+    "gopls",
+    "lua_ls",
+    "rust_analyzer",
+    "jsonls",
+    "zls",
 })

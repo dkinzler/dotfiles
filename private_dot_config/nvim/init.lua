@@ -1,27 +1,20 @@
--- load these before any plugins
--- otherwise plugins won't e.g. use correct leader key in mappings
+-- Enable Lua bytecode cache.
+vim.loader.enable()
+
+-- Explicitly define in which order setup code is loaded.
+-- Alternatively could have placed all plugin files in the
+-- "plugin" dir and they would be loaded automatically in
+-- alphabetic order.
 require("config.options")
 require("config.keymaps")
+
+require("config.packages")
+
+require("plugins.ui")
+require("plugins.treesitter")
+require("plugins.editing")
+require("plugins.blink")
+require("plugins.fzf")
+
+-- Keybinds depend on fzf, so load it after.
 require("config.lsp")
-
-local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.uv.fs_stat(lazypath) then
-    vim.fn.system({
-        "git",
-        "clone",
-        "--filter=blob:none",
-        "https://github.com/folke/lazy.nvim.git",
-        "--branch=stable", -- latest stable release
-        lazypath,
-    })
-end
-vim.opt.rtp:prepend(lazypath)
-
-require("lazy").setup({
-    { import = "plugins" }
-}, {
-    change_detection = {
-        enabled = false,
-        notify = false,
-    },
-})
