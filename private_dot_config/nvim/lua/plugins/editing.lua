@@ -1,12 +1,8 @@
 return {
 
     {
-        'numToStr/Comment.nvim',
-        opts = {},
-    },
-
-    {
-        'windwp/nvim-autopairs',
+        "nvim-mini/mini.pairs",
+        version = false,
         event = "InsertEnter",
         opts = {},
     },
@@ -47,32 +43,17 @@ return {
             require("mini.ai").setup({
                 custom_textobjects = {
                     F = gen_spec.treesitter({ a = "@function.outer", i = "@function.inner" }),
-                    i = gen_spec.treesitter({ a = "@block.outer", i = "@block.inner" }),
+                },
+                mappings = {
+                    -- Don't override neovim's incremental selection mappings.
+                    around_next = '',
+                    inside_next = '',
+                    around_last = '',
+                    inside_last = '',
                 },
                 n_lines = 150,
             })
         end
     },
-
-    -- TODO: treesitter provider broken since nvim-treesitter rewrite
-    --       might be fixed in the future - 04/2026
-    --
-    -- Automatically highlight other uses of the word under cursor
-    -- {
-    --     "RRethy/vim-illuminate",
-    --     lazy = true,
-    --     event = { "BufReadPost", "BufNewFile" },
-    --     opts = {
-    --         providers = {
-    --             "lsp",
-    --             "treesitter",
-    --             -- "regex",
-    --         },
-    --         delay = 200,
-    --     },
-    --     config = function(_, opts)
-    --         require("illuminate").configure(opts)
-    --     end
-    -- },
 
 }

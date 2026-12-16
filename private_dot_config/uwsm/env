@@ -16,3 +16,6 @@ export ELECTRON_OZONE_PLATFORM_HINT="auto"
 
 # QT theming
 export QT_QPA_PLATFORMTHEME="qt6ct"
+
+# ssh-agent
+export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"

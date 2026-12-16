@@ -48,7 +48,7 @@
 # # Just for example:
 # resize-overlay-duration = 4s 200ms
 
-theme = Material Darker
+theme = "TokyoNight Night"
 background = "#101010"
 #foreground = "#f8f8f2"
 background-opacity = 0.95

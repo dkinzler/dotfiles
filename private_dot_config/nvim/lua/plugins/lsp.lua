@@ -1,17 +1,8 @@
 return {
     {
-        "mason-org/mason-lspconfig.nvim",
-        opts = {},
-        dependencies = {
-            { "mason-org/mason.nvim", opts = {} },
-            {
-                "neovim/nvim-lspconfig",
-            },
-            {
-                "folke/lazydev.nvim",
-                ft = "lua", -- only load on lua files
-                opts = {},
-            },
-        },
-    }
+        "neovim/nvim-lspconfig",
+        config = function()
+            vim.lsp.enable({ "gopls", "lua_ls", "rust_analyzer", "jsonls", "zls", })
+        end,
+    },
 }

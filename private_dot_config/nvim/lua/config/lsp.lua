@@ -1,5 +1,3 @@
--- Note: vim.lsp.enable() is called automatically by mason-lspconfig for installed servers
-
 vim.api.nvim_create_autocmd('LspAttach', {
     desc = 'LSP actions',
     callback = function(event)
@@ -14,36 +12,53 @@ vim.api.nvim_create_autocmd('LspAttach', {
             map('n', l, r, desc, opts)
         end
 
-        nmap('K', vim.lsp.buf.hover, 'Hover')
-        nmap('L', vim.lsp.buf.signature_help, 'Signature Help')
         nmap('gd', vim.lsp.buf.definition, 'Goto definition')
-        nmap('gr', require('telescope.builtin').lsp_references, 'Goto references')
-        nmap('gs', require('telescope.builtin').lsp_document_symbols, 'List Document Symbols')
-        nmap('gws', require('telescope.builtin').lsp_dynamic_workspace_symbols, 'List Workspace Symbols')
-        nmap('<leader>rn', vim.lsp.buf.rename, 'Rename symbol')
-        nmap('<leader>ca', vim.lsp.buf.code_action, 'Code action')
-        nmap('<leader>li', function()
-            vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled())
+        nmap('gs', function()
+            require('fzf-lua').lsp_document_symbols()
+        end, 'List Document Symbols')
+        nmap('gws', function()
+            require('fzf-lua').lsp_live_workspace_symbols()
+        end, 'List Workspace Symbols')
+        nmap('grr', function()
+            require('fzf-lua').lsp_references()
+        end, 'Goto references')
+
+        -- These are already default LSP bindings.
+        -- nmap('K', vim.lsp.buf.hover, 'Hover')
+        -- nmap('grn', vim.lsp.buf.rename, 'Rename symbol')
+        -- nmap('gra', vim.lsp.buf.code_action, 'Code action')
+
+        nmap('<leader>ih', function()
+            local filter = { bufnr = event.buf }
+            vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(filter), filter)
         end, 'Toggle inlay hints')
-        -- in visual mode the default is to format the selected region
-        map({ 'n', 'v' }, '<leader>lf', function()
-            vim.lsp.buf.format({ async = false, timeout_ms = 2000 })
+
+        -- In visual mode the default is to format the selected region.
+        map({ 'n', 'v' }, 'grf', function()
+            vim.lsp.buf.format({ bufnr = event.buf, async = false, timeout_ms = 2000 })
         end, 'Format')
     end,
 })
 
-vim.api.nvim_create_autocmd('LspAttach', {
+vim.api.nvim_create_autocmd('BufWritePre', {
+    group = vim.api.nvim_create_augroup('LspFormatOnSave', { clear = true }),
     desc = 'LSP format on save',
     callback = function(args)
-        local client = vim.lsp.get_client_by_id(args.data.client_id)
+        local clients = vim.lsp.get_clients({
+            bufnr = args.buf,
+            method = 'textDocument/formatting',
+        })
 
-        if client:supports_method('textDocument/formatting') then
-            vim.api.nvim_create_autocmd('BufWritePre', {
-                buffer = args.buf,
-                callback = function()
-                    vim.lsp.buf.format({ bufnr = args.buf, id = client.id, async = false, timeout_ms = 5000, })
-                end,
-            })
+        -- Prefer the earliest-started client when multiple formatters are attached.
+        local formatter
+        for _, client in ipairs(clients) do
+            if not formatter or client.id < formatter.id then
+                formatter = client
+            end
+        end
+
+        if formatter then
+            vim.lsp.buf.format({ bufnr = args.buf, id = formatter.id, async = false, timeout_ms = 5000 })
         end
     end,
 })

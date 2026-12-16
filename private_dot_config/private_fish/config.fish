@@ -1,3 +1,6 @@
+# Theme
+fish_config theme choose tokyonight_night
+
 # Disable welcome message
 set fish_greeting
 
