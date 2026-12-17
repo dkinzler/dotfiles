@@ -20,6 +20,10 @@ mini_surround.setup({
 mini_ai.setup({
     custom_textobjects = {
         F = mini_ai.gen_spec.treesitter({ a = "@function.outer", i = "@function.inner" }),
+        k = mini_ai.gen_spec.treesitter({
+            a = { "@conditional.outer", "@loop.outer", "@function.outer" },
+            i = { "@conditional.inner", "@loop.inner", "@function.inner" },
+        }),
     },
     mappings = {
         -- Keep Neovim's incremental selection mappings.
@@ -30,3 +34,5 @@ mini_ai.setup({
     },
     n_lines = 150,
 })
+
+vim.keymap.set("x", "<A-j>", "ak", { remap = true, desc = "Expand block selection" })
